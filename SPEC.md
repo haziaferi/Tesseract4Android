@@ -309,15 +309,15 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 
 ### D-R17 · Build JDK
 
-**Rule:** Gradle runs on JDK 21, pinned in `gradle/gradle-daemon-jvm.properties` with `toolchainVersion=21`, and CI uses the same JDK.
+**Rule:** Gradle runs on JDK 21, pinned in `gradle/gradle-daemon-jvm.properties` with `toolchainVersion=21`, and CI and JitPack use the same JDK. Only the build JDK is 21; the bytecode level stays as R16 sets it.
 
-**Why:** A JDK set only in one IDE breaks the build on other machines and in CI (android-app-auditor BUILD-014).
+**Why:** A JDK set only in one IDE breaks the build on other machines and in CI (android-app-auditor BUILD-014). The file names no download URL, so a machine without a JDK 21 fails the build instead of fetching one; JitPack therefore names it in `jitpack.yml`.
 
-**Evidence:** Not built: on 2026-12-10 the repository had no `gradle/gradle-daemon-jvm.properties`, and `.github/workflows/build.yml:23` used `java-version: 17`.
+**Evidence:** `gradle/gradle-daemon-jvm.properties:1`, `.github/workflows/build.yml:29` and `jitpack.yml:2`; `./gradlew --version` reports the daemon JVM as "Compatible with Java 21 … (from gradle/gradle-daemon-jvm.properties)"; checked 2026-12-10. Not checked: a JitPack build with `openjdk21`.
 
-**Acceptance:** `gradle/gradle-daemon-jvm.properties` declares `toolchainVersion=21`, and `build.yml` sets `java-version: 21`.
+**Acceptance:** `gradle/gradle-daemon-jvm.properties` declares `toolchainVersion=21`, `build.yml` sets `java-version: 21`, and `jitpack.yml` names `openjdk21`.
 
-**Since:** 2026-12-10 · owner · agreed rewording
+**Since:** 2026-12-10 · claude · built, JitPack added
 
 ### D-R18 · Sample app
 
@@ -440,11 +440,11 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 
 **Why:** A broad token and a movable action tag let code from outside the repository act on it (ci-cd-auditor CI-PRM-01 and CI-SUP-01).
 
-**Evidence:** Not built: on 2026-12-10 `.github/workflows/build.yml` had no `permissions:` block and used `actions/checkout@v5`, `actions/setup-java@v5` and `gradle/actions/setup-gradle@v5`, and there was no `.github/dependabot.yml`.
+**Evidence:** `.github/workflows/build.yml:14`-`15` (`permissions`) and `:22`, `:26` and `:31` (checkout v5.1.0, setup-java v5.7.0 and setup-gradle v5.0.2, each the commit its `v5` tag pointed at); `.github/dependabot.yml` covers `github-actions` and `gradle`, with `androidx.annotation` ignored for R16; checked 2026-12-10.
 
 **Acceptance:** `build.yml` sets `permissions: contents: read`, every `uses:` line names a 40-character SHA, and `.github/dependabot.yml` covers `github-actions`.
 
-**Since:** 2026-12-10 · owner · agreed rewording
+**Since:** 2026-12-10 · claude · built
 
 ## 7. Releases
 
@@ -522,7 +522,7 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 - R14 · ABIs: The released AAR has a `jni/<abi>/` folder for each of the four ABIs.
 - R15 · NDK and page size: Every `.so` in the released AAR has all its `LOAD` segments aligned to 16 KB (`0x4000`) or more.
 - R16 · Java level and dependencies: The published POM lists `androidx.annotation:annotation:1.3.0` as its only runtime dependency.
-- R17 · Build JDK: `gradle/gradle-daemon-jvm.properties` declares `toolchainVersion=21`, and `build.yml` sets `java-version: 21`.
+- R17 · Build JDK: `gradle/gradle-daemon-jvm.properties` declares `toolchainVersion=21`, `build.yml` sets `java-version: 21`, and `jitpack.yml` names `openjdk21`.
 - R18 · Sample app: CI builds `:sample:assembleDebug`, and `jitpack.yml`'s build does not configure `:sample`.
 - R19 · Bundled library sources: Each version in the rows matches its source's own version file and the README's Dependencies list.
 - R20 · Updating a bundled library: Every PR that changes a version in R19 either leaves `expected-arm64-v8a.tsv` unchanged with the test passing on the OnePlus 6T, or changes it and says in its description which rows changed and why.
