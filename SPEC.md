@@ -157,9 +157,9 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 | `getUTF8Text()` with no `recognize()` before it | cannot be stopped |
 | `stop()` after `recycle()` | throws `IllegalStateException` |
 
-**Evidence:** `TessBaseAPI.java:1052` (`recognize()`) and `:1151`-`1162` (`stop()` and its contract); added in `2a514ae`; checked 2026-12-10.
+**Evidence:** `TessBaseAPI.java:1052` (`recognize()`) and `:1151`-`1162` (`stop()` and its contract); added in `2a514ae`; checked 2026-12-10. `testStop` covers a stop while `getHOCRText()` runs. Not checked by any test: the rows for a stop before `getHOCRText()`, `getUTF8Text()` alone, and a stop after `recycle()`.
 
-**Acceptance:** `TessBaseAPITest` passes `testStop`, `testRecognize`, `testRecognize_stopBeforeStart`, `testRecognize_stop` and `testStop_fromAnotherThreadWhileProgressIsReported` on the OnePlus 6T.
+**Acceptance:** Every row has a test in `TessBaseAPITest`, and they pass on the OnePlus 6T, among them `testStop`, `testRecognize`, `testRecognize_stopBeforeStart`, `testRecognize_stop` and `testStop_fromAnotherThreadWhileProgressIsReported`.
 
 **Since:** 2026-12-10 · owner · agreed rewording
 
@@ -184,11 +184,11 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 | Setting | Library default | README advice |
 |---|---|---|
 | `user_defined_dpi` | unset | `200`, after scaling the page to 200 DPI |
-| Page segmentation | `PSM_AUTO` | `PSM_SINGLE_BLOCK` for tables, `PSM_SINGLE_COLUMN` for receipts |
+| Page segmentation | `PSM_SINGLE_BLOCK` | `PSM_AUTO` for ordinary and multi-column pages, `PSM_SINGLE_BLOCK` for tables, `PSM_SINGLE_COLUMN` for receipts |
 | Turning by OSD | never automatic | only at an orientation confidence of 3 or more |
 | Word confidence filter | none | drop words below 40 |
 
-**Evidence:** The advice comes from about 80 pages read on the OnePlus 6T (README, "Reading pages well"); ScanKnifePlus applies it in its own spec's OCR settings rule.
+**Evidence:** Tesseract's API defaults `tessedit_pageseg_mode` to `PSM_SINGLE_BLOCK` (`tesseract/src/src/ccmain/tesseractclass.cpp:77` under `tesseract4android/src/main/cpp`), and the wrapper changes variables and the page segmentation mode only in `setVariable()` and `setPageSegMode()`; checked 2026-12-10. The advice comes from about 80 pages read on the OnePlus 6T (README, "Reading pages well"); ScanKnifePlus applies it in its own spec's OCR settings rule.
 
 **Acceptance:** `TessBaseAPI` sets no Tesseract variable and no page segmentation mode that the caller did not ask for.
 
@@ -463,7 +463,7 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 | Advisories | the lookup in R22 found nothing that blocks |
 | Versions | `tesseract4AndroidVersion` in `gradle.properties`, the README's JitPack coordinates and the README's Dependencies list match the build |
 
-**Acceptance:** For every tag, its release PR records each check's result.
+**Acceptance:** For every tag after `4.12.0`, its release PR records each check's result.
 
 **Since:** 2026-12-10 · owner · agreed rewording
 
@@ -473,9 +473,9 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 
 **Why:** JitPack builds each version from its tag, so a moved tag would give consumer apps different native code under the same version (dependency-auditor DEP-PIN-04).
 
-**Evidence:** `gradle.properties` sets `4.12.0`; tags `4.10.1`, `4.11.0`, `4.12.0` on `origin`; checked 2026-12-10.
+**Evidence:** `gradle.properties` sets `4.12.0`, and the fork's tags `4.10.0` to `4.12.0` each match `tesseract4AndroidVersion` at their commit; checked 2026-12-10. The 18 tags up to `4.9.0`, `4.1.1a` among them, are upstream's and predate `gradle.properties`.
 
-**Acceptance:** Each tag's name equals `tesseract4AndroidVersion` at its commit, and `git ls-remote --tags origin` shows each tag on the commit it was first pushed with.
+**Acceptance:** Each tag from `4.10.0` on equals `tesseract4AndroidVersion` at its commit, and from `4.10.1` on the README's JitPack coordinates name it too. `git ls-remote --tags origin` shows each tag on the commit it was first pushed with.
 
 **Not:** Moving a tag to include a late fix: a new patch version instead.
 
@@ -511,7 +511,7 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 
 - R04 · API compatibility: Between two tags of one major version, no public class, method or constant in `com.googlecode.tesseract.android` or `com.googlecode.leptonica.android` is removed or changes signature, as a diff of the two tags' public declarations shows.
 - R05 · Package names: The AAR's `classes.jar` holds the public classes under `com/googlecode/tesseract/android` and `com/googlecode/leptonica/android`, and its manifest's package is `cz.adaptech.tesseract4android`.
-- R06 · Threads and stopping: `TessBaseAPITest` passes `testStop`, `testRecognize`, `testRecognize_stopBeforeStart`, `testRecognize_stop` and `testStop_fromAnotherThreadWhileProgressIsReported` on the OnePlus 6T.
+- R06 · Threads and stopping: Every row has a test in `TessBaseAPITest`, and they pass on the OnePlus 6T, among them `testStop`, `testRecognize`, `testRecognize_stopBeforeStart`, `testRecognize_stop` and `testStop_fromAnotherThreadWhileProgressIsReported`.
 - R07 · Orientation detection: `TessBaseAPITest` passes `testDetectOrientationScript` and `testDetectOrientationScriptAfterRecycle`.
 - R08 · Recognition defaults: `TessBaseAPI` sets no Tesseract variable and no page segmentation mode that the caller did not ask for.
 - R09 · Preprocessing recipe: The README has a section giving the three steps, the 20 MP cap, and how to map word boxes back to the original image, and its code compiles against the released API.
@@ -531,8 +531,8 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 - R24 · Traineddata: The released AAR contains no `.traineddata` file.
 - R25 · Test plan: Each release PR records the instrumented suite's and the golden test's results on the OnePlus 6T.
 - R26 · CI workflow security: `build.yml` sets `permissions: contents: read`, every `uses:` line names a 40-character SHA, and `.github/dependabot.yml` covers `github-actions`.
-- R27 · Release gate: For every tag, its release PR records each check's result.
-- R28 · Versions and tags: Each tag's name equals `tesseract4AndroidVersion` at its commit, and `git ls-remote --tags origin` shows each tag on the commit it was first pushed with.
+- R27 · Release gate: For every tag after `4.12.0`, its release PR records each check's result.
+- R28 · Versions and tags: Each tag from `4.10.0` on equals `tesseract4AndroidVersion` at its commit, and from `4.10.1` on the README's JitPack coordinates name it too. `git ls-remote --tags origin` shows each tag on the commit it was first pushed with.
 - R29 · How changes land: `git log --first-parent master` shows only merge commits of pull requests after `7bc2cf0`.
 - R31 · Kotlin API: `tesseract4android/src/main` holds no `.kt` file.
 - R32 · Online or LLM OCR: The library's merged manifest declares no `INTERNET` permission.
