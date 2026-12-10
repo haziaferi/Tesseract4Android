@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # Updates the SHA pins in .github/workflows (SPEC.md R26).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Gradle plugins and the test and sample dependencies. androidx.annotation stays
+  # at 1.3.0: newer versions pull in kotlin-stdlib (SPEC.md R16).
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: androidx.annotation:annotation
