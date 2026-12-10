@@ -440,7 +440,7 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 
 **Why:** A broad token and a movable action tag let code from outside the repository act on it (ci-cd-auditor CI-PRM-01 and CI-SUP-01).
 
-**Evidence:** `.github/workflows/build.yml:14`-`15` (`permissions`) and `:22`, `:26` and `:31` (checkout v5.1.0, setup-java v5.7.0 and setup-gradle v5.0.2, each the commit its `v5` tag pointed at); `.github/dependabot.yml` covers `github-actions` and `gradle`, with `androidx.annotation` ignored for R16; checked 2026-12-10.
+**Evidence:** `.github/workflows/build.yml:14`-`15` (`permissions`) and `:22`, `:26` and `:31` (checkout v5.1.0, setup-java v5.7.0 and setup-gradle v5.0.2, each the commit its `v5` tag pointed at); `.github/dependabot.yml` covers `github-actions` and `gradle`, with `androidx.annotation` ignored for R16; checked 2026-12-10. Not checked: Dependabot opening a PR. The repository is a fork, and GitHub leaves version updates off on forks until "Dependabot version updates" is enabled under Settings, Advanced Security.
 
 **Acceptance:** `build.yml` sets `permissions: contents: read`, every `uses:` line names a 40-character SHA, and `.github/dependabot.yml` covers `github-actions`.
 
