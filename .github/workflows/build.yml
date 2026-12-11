@@ -39,3 +39,8 @@ jobs:
           publishToMavenLocal
           :sample:assembleDebug
           :tesseract4android:assembleStandardDebugAndroidTest
+
+      # SPEC.md R16: the published POM and .module of both variants list only
+      # androidx.annotation:annotation:1.3.0 (4.12.0 shipped kotlin-stdlib unnoticed).
+      - name: Check published dependencies
+        run: python3 tools/check_published_deps.py
