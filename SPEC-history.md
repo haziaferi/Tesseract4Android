@@ -37,3 +37,5 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-10 · R33 · added · JitPack only · owner
 - 2026-12-10 · R34 · added · no eyes-two · owner
 - 2026-12-10 · R35 · added · Android only · owner
+- 2026-12-10 · R17 · changed · built; JitPack also on openjdk21 · claude · e283c8a
+- 2026-12-10 · R26 · changed · built: read-only token, SHA pins, Dependabot · claude · e283c8a
