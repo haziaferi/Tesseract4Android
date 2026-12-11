@@ -299,13 +299,13 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 
 **Why:** Annotation 1.3.0 is the last version that pulls in no `kotlin-stdlib`, which spares consumer apps duplicate-class errors.
 
-**Evidence:** `tesseract4android/build.gradle:85`-`86` and `:106`; checked 2026-12-10.
+**Evidence:** `tesseract4android/build.gradle:85`-`86` and `:106`. The released 4.12.0 POM also lists `org.jetbrains.kotlin:kotlin-stdlib:2.2.10` at `compile` scope: AGP 9's built-in Kotlin applies the Kotlin plugin, which adds `kotlin-stdlib` to `api`. `gradle.properties:23` sets `kotlin.stdlib.default.dependency=false`, and the locally generated POM and `.module` of both variants then list only annotation 1.3.0; checked 2026-12-11.
 
-**Acceptance:** The published POM lists `androidx.annotation:annotation:1.3.0` as its only runtime dependency.
+**Acceptance:** The published POM and `.module` of both variants list `androidx.annotation:annotation:1.3.0` as their only dependency, at any scope.
 
-**Not:** Newer `androidx.annotation` versions: they depend on `kotlin-stdlib`.
+**Not:** Newer `androidx.annotation` versions: they depend on `kotlin-stdlib`. `android.builtInKotlin=false`: an AGP opt-out that may be removed in a later AGP, where the Kotlin plugin's own switch stays.
 
-**Since:** 2026-12-10 · owner · agreed rewording
+**Since:** 2026-12-11 · owner · agreed rewording
 
 ### D-R17 · Build JDK
 
@@ -521,7 +521,7 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 - R13 · Android versions: `minSdk` is 21, and a search of `tesseract4android/src/main/java` finds no `java.time`, `java.util.stream` or `java.util.function`.
 - R14 · ABIs: The released AAR has a `jni/<abi>/` folder for each of the four ABIs.
 - R15 · NDK and page size: Every `.so` in the released AAR has all its `LOAD` segments aligned to 16 KB (`0x4000`) or more.
-- R16 · Java level and dependencies: The published POM lists `androidx.annotation:annotation:1.3.0` as its only runtime dependency.
+- R16 · Java level and dependencies: The published POM and `.module` of both variants list `androidx.annotation:annotation:1.3.0` as their only dependency, at any scope.
 - R17 · Build JDK: `gradle/gradle-daemon-jvm.properties` declares `toolchainVersion=21`, and `build.yml` sets `java-version: 21`.
 - R18 · Sample app: CI builds `:sample:assembleDebug`, and `jitpack.yml`'s build does not configure `:sample`.
 - R19 · Bundled library sources: Each version in the rows matches its source's own version file and the README's Dependencies list.

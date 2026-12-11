@@ -37,3 +37,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-12-10 · R33 · added · JitPack only · owner
 - 2026-12-10 · R34 · added · no eyes-two · owner
 - 2026-12-10 · R35 · added · Android only · owner
+- 2026-12-11 · R16 · changed · Evidence corrected (4.12.0 POM had kotlin-stdlib), stdlib default turned off, Acceptance covers all scopes · builder
