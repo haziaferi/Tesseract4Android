@@ -313,7 +313,7 @@ Tesseract4Android lets an Android app read text from images on the device, with 
 
 **Why:** A JDK set only in one IDE breaks the build on other machines and in CI (android-app-auditor BUILD-014). The file names no download URL, so a machine without a JDK 21 fails the build instead of fetching one; JitPack therefore names it in `jitpack.yml`.
 
-**Evidence:** `gradle/gradle-daemon-jvm.properties:1`, `.github/workflows/build.yml:29` and `jitpack.yml:2`; `./gradlew --version` reports the daemon JVM as "Compatible with Java 21 … (from gradle/gradle-daemon-jvm.properties)"; checked 2026-12-10. Not checked: a JitPack build with `openjdk21`.
+**Evidence:** `gradle/gradle-daemon-jvm.properties:1`, `.github/workflows/build.yml:29` and `jitpack.yml:2`; `./gradlew --version` reports the daemon JVM as "Compatible with Java 21 … (from gradle/gradle-daemon-jvm.properties)"; checked 2026-12-10. JitPack built `6cfd277ae6` on JDK 21 from `jitpack.yml`, both modules, on 2026-12-11; `4.12.0` had built on its default JDK 17.
 
 **Acceptance:** `gradle/gradle-daemon-jvm.properties` declares `toolchainVersion=21`, `build.yml` sets `java-version: 21`, and `jitpack.yml` names `openjdk21`.
 
